@@ -3,7 +3,7 @@
 
 #include <stdbool.h>
 
-// Define a struct to hold parsed arguments
+/// @brief structure for saving arguments data
 typedef struct arguments_t{
     char deviceId[128];
     char deviceSecret[128];
@@ -11,7 +11,10 @@ typedef struct arguments_t{
     bool daemonMode;
 } arguments_t;
 
-// Function to parse arguments
+/// @brief function to parse the arguments
+/// @param argc amount of arguments
+/// @param argv recieved arguments
+/// @param arguments argument data structure
 void parse_arguments(int argc, char **argv, arguments_t *arguments);
 
 #endif

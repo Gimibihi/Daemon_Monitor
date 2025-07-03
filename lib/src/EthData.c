@@ -3,11 +3,15 @@
 
 #include "EthData.h"
 
+/// @brief method for travercing the linked list
+/// @param data the list of data
 void next(EthData **data)
 {
     *data = (*data)->next;
 }
 
+/// @brief method for deleting the whole list once it is not needed
+/// @param data the list of data
 void delete_list(EthData **data)
 {
     EthData *toDelete = *data;
@@ -19,6 +23,9 @@ void delete_list(EthData **data)
     }
 }
 
+/// @brief method for adding a new element to the list
+/// @param list the list of data
+/// @param item the item which is to be added
 void add(EthData **list, EthData *item)
 {
 

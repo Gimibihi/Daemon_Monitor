@@ -23,6 +23,9 @@
 #include "Utils.h"
 #include "args.h"
 
+tuya_mqtt_context_t client_instance;
+
+/// @brief Local storage of all the data about device
 typedef struct Storage
 {
     long int TotalRam;
@@ -36,17 +39,22 @@ static EthData *ethData = NULL;
 static char *string = NULL;
 Storage *data = NULL;
 
+/// @brief Method to react and cleanup after recieving kill signal
+/// @param sig signal which was recieved
 void killSignal(int sig)
 {
     log_infoM("kill signal recieved");
     close_loggingM();
     delete_list(&ethData);
     free(data);
+    tuya_mqtt_disconnect(&client_instance);
     exit(sig);
 }
 
-tuya_mqtt_context_t client_instance;
-
+/// @brief method for reacting to recieved message
+/// @param context the mqtt broker 
+/// @param user_data the users data
+/// @param msg the revieved message
 void on_messages(tuya_mqtt_context_t *context, void *user_data, const tuyalink_message_t *msg)
 {
     switch (msg->type)
@@ -59,6 +67,9 @@ void on_messages(tuya_mqtt_context_t *context, void *user_data, const tuyalink_m
     }
 }
 
+/// @brief method for creating json string to send to cloud
+/// @param data struct which is to be turned to a json
+/// @return formated json
 char *format_data_json(Storage *data)
 {
     char *string = NULL;
@@ -132,7 +143,6 @@ int main(int argc, char **argv)
 
     ret = tuya_mqtt_connect(client);
     assert(ret == OPRT_OK);
-
     data = malloc(sizeof(Storage));
     for (;;)
     {
@@ -154,7 +164,6 @@ int main(int argc, char **argv)
         data->Interfaces = ethData;
         string = format_data_json(data);
 
-        // tuyalink_thing_batch_report(client, string);
         tuyalink_thing_property_report(client, NULL, string);
         free(string);
         delete_list(&ethData);
