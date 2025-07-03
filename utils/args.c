@@ -3,6 +3,7 @@
 
 #include "args.h"
 
+/// @brief internal structure for configing the availabe options
 static struct argp_option options[] = {
     {"deviceId", 'd', "DEVICE_ID", 0, "Tuya Device ID"},
     {"deviceSecret", 's', "DEVICE_SECRET", 0, "Tuya Device Secret"},
@@ -10,6 +11,11 @@ static struct argp_option options[] = {
     {"daemon", 'D', "DAEMON", OPTION_ARG_OPTIONAL, "Runs as a daemon"},
     {0}};
 
+/// @brief method for parsing yhe recieved arguments
+/// @param key argument identifier
+/// @param arg recieved arguments
+/// @param state used to pass the data structure for saving argument data
+/// @return execution succcess value of 0 or erro value -1
 static error_t parse_opt(int key, char *arg, struct argp_state *state)
 {
     arguments_t *args = state->input;
@@ -32,15 +38,15 @@ static error_t parse_opt(int key, char *arg, struct argp_state *state)
         if (state->arg_num > 4)
         {
             argp_usage(state);
-            return 0;
+            return -1;
         }
     case ARGP_KEY_END:
         if (state->arg_num < 3)
         {
-            if (args->deviceId[0] == '\0' || args->deviceSecret[0] == '\0' || args->productId == '\0')
+            if (args->deviceId[0] == '\0' || args->deviceSecret[0] == '\0' || args->productId[0] == '\0')
             {
                 argp_usage(state);
-                return 0;
+                return -1;
             }
         }
 
@@ -50,12 +56,17 @@ static error_t parse_opt(int key, char *arg, struct argp_state *state)
     return 0;
 }
 
+/// @brief 
 static struct argp argp = {
     options,
     parse_opt,
     NULL,
     "Program to connect to tuya for monitoring"};
 
+/// @brief method to initiate parsing
+/// @param argc amount of arguments
+/// @param argv arguments
+/// @param arguments structure to save arguments
 void parse_arguments(int argc, char **argv, arguments_t *arguments)
 {
     memset(arguments, 0, sizeof(arguments_t));

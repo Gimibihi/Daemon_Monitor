@@ -16,6 +16,9 @@
 #include "EthData.h"
 #include "Utils.h"
 
+/// @brief Method for creating a daemon process using double fork
+/// @param flags Flags for the daemon
+/// @return 0 if success -1 if failed
 int become_daemon(int flags)
 {
     int maxfd, fd;
@@ -74,6 +77,8 @@ int become_daemon(int flags)
     return 0;
 }
 
+/// @brief Method for retrieving the system uptime
+/// @return double long of system uptime
 long double get_uptime()
 {
     long double uptime = 0;
@@ -102,6 +107,8 @@ long double get_uptime()
     return uptime;
 }
 
+/// @brief Method for retrieving ethernet interfaces
+/// @param data Data structure for saving info about the ethernet interfaces
 void get_interfaces(EthData **data)
 {
 
@@ -147,11 +154,15 @@ void get_interfaces(EthData **data)
     *data = head;
 }
 
+/// @brief Method for retreiving amount of sent and recieved bytes for each interface
+/// @param data data structure for saving info about sent and recieved bytes
+/// @param ftype indicate if we want the sent or recieved to be returned
 void get_transfer_data(EthData *data, char *ftype)
 {
-    char file[256] = "/sys/class/net/";
+    
     if (data != NULL)
     {
+        char file[256];
         snprintf(file, sizeof(file), "/sys/class/net/%s/statistics/%s", data->name, ftype);
         FILE *fl = fopen(file, "r");
         if (fl == NULL)
@@ -165,6 +176,7 @@ void get_transfer_data(EthData *data, char *ftype)
             if (line == NULL)
             {
                 perror("Empty RX/TX");
+                fclose(fl);
                 return;
             }
             if (strcmp(ftype, "rx_bytes") == 0)
@@ -181,6 +193,9 @@ void get_transfer_data(EthData *data, char *ftype)
     return;
 }
 
+/// @brief Method for retrieving the all cpu times 
+/// @param idle return value of how much the cpu was idle 
+/// @param total return value of how much time in total the cpu had
 void get_cpu_times(long long int *idle, long long int *total)
 {
     char buffer[256];
@@ -203,6 +218,8 @@ void get_cpu_times(long long int *idle, long long int *total)
     }
 }
 
+/// @brief Method for calculating cpu utilization based on its total and idel time
+/// @return the calculated double value of cpu util
 double get_cpu_util()
 {
     long long int idle1, idle2, total1, total2;
@@ -224,6 +241,8 @@ double get_cpu_util()
     return 0.0;
 }
 
+/// @brief Method for logging recieved messages to file
+/// @param msg data of the recieved message
 void write_to_file(char *msg)
 {
     FILE *fl = NULL;
