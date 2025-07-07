@@ -5,10 +5,10 @@
 
 /// @brief internal structure for configing the availabe options
 static struct argp_option options[] = {
-    {"deviceId", 'd', "DEVICE_ID", 0, "Tuya Device ID"},
-    {"deviceSecret", 's', "DEVICE_SECRET", 0, "Tuya Device Secret"},
-    {"productId", 'p', "PRODUCT_ID", 0, "Tuya Product Secret"},
-    {"daemon", 'D', "DAEMON", OPTION_ARG_OPTIONAL, "Runs as a daemon"},
+    {"deviceId", 'd', "DEVICE_ID", 0, "Tuya Device ID",0},
+    {"deviceSecret", 's', "DEVICE_SECRET", 0, "Tuya Device Secret",0},
+    {"productId", 'p', "PRODUCT_ID", 0, "Tuya Product Secret",0},
+    {"daemon", 'D', "DAEMON", OPTION_ARG_OPTIONAL, "Runs as a daemon",0},
     {0}};
 
 /// @brief method for parsing yhe recieved arguments
@@ -29,7 +29,7 @@ static error_t parse_opt(int key, char *arg, struct argp_state *state)
         strncpy(args->deviceSecret, arg, sizeof(args->deviceSecret) - 1);
         break;
     case 'p':
-        strncpy(args->productId, args, sizeof(args->productId) - 1);
+        strncpy(args->productId, arg, sizeof(args->productId) - 1);
         break;
     case 'D':
         args->daemonMode = true;

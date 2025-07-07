@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "EthData.h"
+#include "eth_data.h"
 
 /// @brief method for travercing the linked list
 /// @param data the list of data
