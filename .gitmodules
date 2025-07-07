@@ -1,0 +1,3 @@
+[submodule "SDK/tuya-iot-core-sdk"]
+	path = SDK/tuya-iot-core-sdk
+	url = https://github.com/tuya/tuya-iot-core-sdk.git

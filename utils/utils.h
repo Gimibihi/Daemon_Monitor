@@ -1,4 +1,4 @@
-#include "EthData.h"
+#include "eth_data.h"
 #ifndef UTILS_H
 #define UTILS_H
 
@@ -9,6 +9,21 @@
 #define BD_NO_UMASK0 010        /* Don't do a umask(0) */
 #define BD_MAX_CLOSE 8192       /* Max file descriptors to close if \
                                    sysconf(_SC_OPEN_MAX) is indeterminate */
+
+
+                                   /// @brief Local storage of all the data about device
+typedef struct Storage
+{
+    long int TotalRam;
+    long int FreeRam;
+    long double Uptime;
+    double CPUtil;
+    EthData *Interfaces;
+} Storage;
+
+void collect_data(Storage *data);
+
+char *format_data_json(Storage data);
 
 /// @brief Method for creating a daemon process using double fork
 /// @param flags Flags for the daemon

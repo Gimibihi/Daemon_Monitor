@@ -9,12 +9,14 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <time.h>
-
+#include <cJSON.h>
 #include <assert.h>
-#include <logm.h>
+#include <sys/sysinfo.h>
+#include <math.h>
 
-#include "EthData.h"
-#include "Utils.h"
+#include "logm.h"
+#include "eth_data.h"
+#include "utils.h"
 
 /// @brief Method for creating a daemon process using double fork
 /// @param flags Flags for the daemon
@@ -75,6 +77,61 @@ int become_daemon(int flags)
     }
 
     return 0;
+}
+
+void collect_data(Storage *data){
+    
+    EthData *ethData = NULL;
+    struct sysinfo sinfo;   
+
+    sysinfo(&sinfo);
+    (*data).TotalRam = sinfo.totalram;
+    (*data).FreeRam = sinfo.freeram;
+    (*data).Uptime = get_uptime();
+    (*data).CPUtil = round(get_cpu_util() * 10.0) / 10.0;
+    get_interfaces(&ethData);
+    EthData *tmp = ethData;
+    while (tmp != NULL)
+    {
+        get_transfer_data(tmp, "rx_bytes");
+        get_transfer_data(tmp, "tx_bytes");
+        next(&tmp);
+    }
+    (*data).Interfaces = ethData;
+}
+
+/// @brief method for creating json string to send to cloud
+/// @param data struct which is to be turned to a json
+/// @return formated json
+char *format_data_json(Storage data)
+{
+    char *string = NULL;
+    cJSON *root = cJSON_CreateObject();
+    cJSON *interfaces = cJSON_CreateArray();
+    cJSON_AddNumberToObject(root, "TotalRam", data.TotalRam);
+    cJSON_AddNumberToObject(root, "FreeRam", data.FreeRam);
+    cJSON_AddNumberToObject(root, "Uptime", data.Uptime);
+    cJSON_AddNumberToObject(root, "CPUtil", data.CPUtil);
+
+    EthData *inter = data.Interfaces;
+
+    while (inter != NULL)
+    {
+        cJSON *item = cJSON_CreateObject();
+        cJSON_AddStringToObject(item, "Name", inter->name);
+        printf("Name: %s\n", inter->name);
+        cJSON_AddStringToObject(item, "Address", inter->ipAddress);
+        cJSON_AddStringToObject(item, "Mask", inter->mask);
+        cJSON_AddNumberToObject(item, "DownloadBytes", inter->downloadBytes);
+        cJSON_AddNumberToObject(item, "UploadBytes", inter->uploadBytes);
+        cJSON_AddItemToArray(interfaces, item);
+        next(&inter);
+    }
+    cJSON_AddItemToObject(root, "Interfaces", interfaces);
+    free(inter);
+    string = cJSON_Print(root);
+    cJSON_Delete(root);
+    return string;
 }
 
 /// @brief Method for retrieving the system uptime
