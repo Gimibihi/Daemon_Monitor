@@ -2,6 +2,7 @@ CC := gcc
 CFLAGS := -Wall -Wextra -O2
 
 SDK_DIR := ./SDK/tuya-iot-core-sdk
+SDK_BUILD_DIR := ./SDK/tuya-iot-core-sdk/build
 
 INCLUDE_DIRS := \
     -I$(SDK_DIR)/utils \
@@ -27,9 +28,16 @@ OBJS := $(UTILS_OBJS) $(SRC_OBJS)
 
 OUT := tuya_daemon
 
-.PHONY: all clean 
+.PHONY: all clean build-sdk
 
-all: $(OUT)
+all: $(SDK_BUILD_DIR)/Makefile build-sdk $(OUT)
+
+build-sdk:
+	$(MAKE) -C $(SDK_BUILD_DIR)
+
+$(SDK_BUILD_DIR)/Makefile:
+	mkdir -p $(SDK_BUILD_DIR)
+	cd $(SDK_BUILD_DIR) && cmake ..
 
 $(OUT): $(OBJS)
 	$(CC) $(CFLAGS) $(INCLUDE_DIRS) $(LIB_DIRS) -Wl,-rpath=$(SDK_DIR)/build/lib -Wl,-rpath=lib -o $@ $^ $(LIBS)
@@ -39,3 +47,4 @@ $(OUT): $(OBJS)
 
 clean:
 	rm -f $(SRC_DIR)/*.o $(UTILS_DIR)/*.o $(OUT)
+	rm -rf $(SDK_BUILD_DIR)
