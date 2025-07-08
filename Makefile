@@ -1,32 +1,33 @@
-CC := $(TARGET_CC)
-CFLAGS += -Wall -Wextra -O2
+include $(TOPDIR)/rules.mk
 
-INCLUDE_DIRS := -Iutils -Isrc
+PKG_NAME:=Daemon-Monitor
+PKG_RELEASE:=1
+PKG_VERSION:=1.0.0
 
-LIBS := -llink_core -lutils_modules -lplatform_port -lmiddleware_implementation \
-        -lm
+PKG_BUILD_DIR := $(BUILD_DIR)/$(PKG_NAME)
 
-SRC_DIR := src
-UTILS_DIR := utils
+include $(INCLUDE_DIR)/package.mk
 
-SRC_FILES := $(wildcard $(SRC_DIR)/*.c)
-UTILS_FILES := $(wildcard $(UTILS_DIR)/*.c)
+define Package/Daemon-Monitor
+	CATEGORY:=Base system
+	TITLE:=Daemon-Monitor
+	DEPENDS:=+libtuya +libm
+endef
 
-SRC_OBJS := $(SRC_FILES:.c=.o)
-UTILS_OBJS := $(UTILS_FILES:.c=.o)
-OBJS := $(UTILS_OBJS) $(SRC_OBJS)
+define Package/Daemon-Monitor/description
+	App package for monotoring and sending device data
+endef
 
-OUT := Daemon-Monitor
+define Build/Compile
+	$(MAKE) -C $(PKG_BUILD_DIR)/daemonMonitor \
+		CC="$(TARGET_CC)" \
+		CFLAGS="$(TARGET_CFLAGS)" \
+		LDFLAGS="$(TARGET_LDFLAGS)"
+endef
 
-.PHONY: all clean build-sdk
+define Package/Daemon-Monitor/install
+	$(INSTALL_DIR) $(1)/usr/bin
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/daemonMonitor/Daemon-Monitor $(1)/usr/bin
+endef
 
-all:$(OUT)
-
-$(OUT): $(OBJS)
-	$(CC) $(CFLAGS) $(INCLUDE_DIRS) -o $@ $^ $(LIBS)
-
-%.o: %.c
-	$(CC) $(CFLAGS) $(INCLUDE_DIRS) -c $< -o $@
-
-clean:
-	rm -f $(SRC_DIR)/*.o $(UTILS_DIR)/*.o $(OUT)
+$(eval $(call BuildPackage,Daemon-Monitor))
