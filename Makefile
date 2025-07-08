@@ -1,10 +1,7 @@
 CC := gcc
 CFLAGS := -Wall -Wextra -O2
 
-
-INCLUDE_DIRS := \
-    -Iutils \
-	-Isrc
+INCLUDE_DIRS := -Iutils -Isrc
 
 LIBS := -llink_core -lutils_modules -lplatform_port -lmiddleware_implementation \
         -lm
@@ -26,7 +23,7 @@ OUT := tuya_daemon
 all:$(OUT)
 
 $(OUT): $(OBJS)
-	$(CC) $(CFLAGS) $(INCLUDE_DIRS) -Wl,-rpath=lib -o $@ $^ $(LIBS)
+	$(CC) $(CFLAGS) $(INCLUDE_DIRS) -o $@ $^ $(LIBS)
 
 %.o: %.c
 	$(CC) $(CFLAGS) $(INCLUDE_DIRS) -c $< -o $@
