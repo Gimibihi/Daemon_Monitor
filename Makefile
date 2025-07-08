@@ -13,8 +13,7 @@ INCLUDE_DIRS := \
 	-Isrc
 
 LIB_DIRS := -L$(SDK_DIR)/build/lib -Llib
-LIBS := -llink_core -lutils_modules -lplatform_port -lmiddleware_implementation \
-        -lm
+LIBS := -llink_core -lutils_modules -lplatform_port -lmiddleware_implementation
 
 SRC_DIR := src
 UTILS_DIR := utils
