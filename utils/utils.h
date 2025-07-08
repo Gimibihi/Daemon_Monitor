@@ -21,36 +21,12 @@ typedef struct Storage
     EthData *Interfaces;
 } Storage;
 
-void collect_data(Storage *data);
-
 char *format_data_json(Storage data);
 
 /// @brief Method for creating a daemon process using double fork
 /// @param flags Flags for the daemon
 /// @return 0 if success -1 if failed
 int become_daemon(int flags);
-
-/// @brief Method for retrieving the system uptime
-/// @return double long of system uptime
-long double get_uptime();
-
-/// @brief Method for retrieving ethernet interfaces
-/// @param data Data structure for saving info about the ethernet interfaces
-void get_interfaces(EthData **data);
-
-/// @brief Method for retreiving amount of sent and recieved bytes for each interface
-/// @param data data structure for saving info about sent and recieved bytes
-/// @param ftype indicate if we want the sent or recieved to be returned
-void get_transfer_data(EthData *data, char *ftype);
-
-/// @brief Method for retrieving the all cpu times 
-/// @param idle return value of how much the cpu was idle 
-/// @param total return value of how much time in total the cpu had
-void get_cpu_times(long long int *idle, long long int *total);
-
-/// @brief Method for calculating cpu utilization based on its total and idel time
-/// @return the calculated double value of cpu util
-double get_cpu_util();
 
 /// @brief Method for logging recieved messages to file
 /// @param msg data of the recieved message

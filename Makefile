@@ -9,11 +9,12 @@ INCLUDE_DIRS := \
     -I$(SDK_DIR)/interface \
     -I$(SDK_DIR)/include \
     -I$(SDK_DIR)/examples/subdevice_basic_demo \
-    -Iutils
+    -Iutils \
+	-Isrc
 
 LIB_DIRS := -L$(SDK_DIR)/build/lib -Llib
 LIBS := -llink_core -lutils_modules -lplatform_port -lmiddleware_implementation \
-        -lpthread -lssl -lcrypto -lm
+        -lm
 
 SRC_DIR := src
 UTILS_DIR := utils
