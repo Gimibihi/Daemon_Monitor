@@ -24,4 +24,8 @@ void next(EthData **data);
 /// @param list the list of data
 /// @param item the item which is to be added
 void add(EthData **list, EthData *item);
+
+void get_interfaces(EthData **data);
+
+void get_transfer_data(EthData *data, char *ftype);
 #endif
