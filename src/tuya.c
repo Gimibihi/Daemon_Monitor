@@ -1,8 +1,8 @@
-#include "tuya_cacert.h"
-#include "tuya_error_code.h"
-#include "system_interface.h"
-#include "mqtt_client_interface.h"
-#include "tuyalink_core.h"
+#include <tuya/tuya_cacert.h>
+#include <tuya/tuya_error_code.h>
+#include <tuya/system_interface.h>
+#include <tuya/mqtt_client_interface.h>
+#include <tuya/tuyalink_core.h>
 
 #include "args.h"
 

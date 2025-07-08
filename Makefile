@@ -1,5 +1,5 @@
-CC := gcc
-CFLAGS := -Wall -Wextra -O2
+CC := $(TARGET_CC)
+CFLAGS += -Wall -Wextra -O2
 
 INCLUDE_DIRS := -Iutils -Isrc
 
@@ -16,7 +16,7 @@ SRC_OBJS := $(SRC_FILES:.c=.o)
 UTILS_OBJS := $(UTILS_FILES:.c=.o)
 OBJS := $(UTILS_OBJS) $(SRC_OBJS)
 
-OUT := tuya_daemon
+OUT := Daemon-Monitor
 
 .PHONY: all clean build-sdk
 

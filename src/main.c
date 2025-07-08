@@ -2,9 +2,9 @@
 #include <stdlib.h>
 #include <signal.h>
 
-#include "mqtt_client_interface.h"
-#include "tuyalink_core.h"
-#include "tuya_error_code.h"
+#include <tuya/mqtt_client_interface.h>
+#include <tuya/tuyalink_core.h>
+#include <tuya/tuya_error_code.h>
 
 #include "eth_data.h"
 #include "utils.h"
