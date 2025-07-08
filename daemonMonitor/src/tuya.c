@@ -1,4 +1,4 @@
-#include <tuya/tuya_cacert.h>
+#include <tuya_cacrt.h>
 #include <tuya/tuya_error_code.h>
 #include <tuya/system_interface.h>
 #include <tuya/mqtt_client_interface.h>
