@@ -8,7 +8,7 @@
 #include <string.h>
 
 #include "eth_data.h"
-#include "utils.h"
+#include "../utils/utils.h"
 #include "data_collection.h"
 
 void collect_data(Storage *data){

@@ -1,4 +1,4 @@
-#include "eth_data.h"
+#include "../src/eth_data.h"
 #ifndef UTILS_H
 #define UTILS_H
 

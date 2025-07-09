@@ -1,10 +1,11 @@
-#include <tuya_cacrt.h>
 #include <tuya/tuya_error_code.h>
 #include <tuya/system_interface.h>
 #include <tuya/mqtt_client_interface.h>
 #include <tuya/tuyalink_core.h>
 
 #include "args.h"
+#include "tuya_cacrt.h"
+#include "../utils/utils.h"
 
 /// @brief method for reacting to recieved message
 /// @param context the mqtt broker 

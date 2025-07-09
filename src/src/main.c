@@ -1,17 +1,18 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <signal.h>
+#include <time.h>
 
 #include <tuya/mqtt_client_interface.h>
 #include <tuya/tuyalink_core.h>
 #include <tuya/tuya_error_code.h>
 
 #include "eth_data.h"
-#include "utils.h"
 #include "args.h"
-#include "logm.h"
+#include "../utils/logm.h"
 #include "tuya.h"
 #include "data_collection.h"
+#include "../utils/utils.h"
 
 
 static bool run_program = true;
@@ -72,7 +73,10 @@ int main(int argc, char **argv)
 
         tuyalink_thing_property_report(client, args.deviceId, string);
         free(string);
-        system_sleep(100);
+         struct timespec ts;
+        ts.tv_sec = 0;
+        ts.tv_nsec = 100 * 1000000L;  // 100 ms = 100,000,000 ns
+        nanosleep(&ts, NULL);
     }
 
     tuya_mqtt_disconnect(&client_instance);

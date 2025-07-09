@@ -1,9 +1,9 @@
 CC := $(TARGET_CC)
-CFLAGS += -Wall -Wextra -O2
+CFLAGS ?= -Wall -Wextra -O2
 
 INCLUDE_DIRS := -Iutils -Isrc
 
-LIBS := -llink_core -lutils_modules -lplatform_port -lmiddleware_implementation
+LIBS := -llink_core -lutils_modules -lplatform_port -lmiddleware_implementation -lm -largp
 
 SRC_DIR := src
 UTILS_DIR := utils
@@ -17,12 +17,12 @@ OBJS := $(UTILS_OBJS) $(SRC_OBJS)
 
 OUT := Daemon-Monitor
 
-.PHONY: all clean build-sdk
+.PHONY: all clean
 
 all:$(OUT)
 
 $(OUT): $(OBJS)
-	$(CC) $(CFLAGS) $(INCLUDE_DIRS) -o $@ $^ $(LIBS)
+	$(CC) $(CFLAGS) $(INCLUDE_DIRS) $(LDFLAGS) -o $@ $^ $(LIBS)
 
 %.o: %.c
 	$(CC) $(CFLAGS) $(INCLUDE_DIRS) -c $< -o $@

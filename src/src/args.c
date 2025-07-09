@@ -11,7 +11,7 @@ static struct argp_option options[] = {
     {"daemon", 'D', "DAEMON", OPTION_ARG_OPTIONAL, "Runs as a daemon",0},
     {0}};
 
-/// @brief method for parsing yhe recieved arguments
+/// @brief method for parsing the recieved arguments
 /// @param key argument identifier
 /// @param arg recieved arguments
 /// @param state used to pass the data structure for saving argument data

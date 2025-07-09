@@ -6,10 +6,10 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 
-#include <cJSON.h>
+#include <cjson/cJSON.h>
 
 #include "logm.h"
-#include "eth_data.h"
+#include "../src/eth_data.h"
 #include "utils.h"
 
 /// @brief Method for creating a daemon process using double fork
