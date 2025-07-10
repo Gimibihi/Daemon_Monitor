@@ -115,20 +115,20 @@ void write_to_file(char *msg)
     fl = fopen("/tmp/tuya_action.log", "a");
     if (!fl)
     {
-        perror("fopen");
+        log_errorM("Failed to open tuya log file");
         return;
     }
     strcat(msg, "\n");
     if (fputs(msg, fl) == EOF)
     {
-        perror("fputs");
+        log_errorM("Failed to write to tuya log file");
         fclose(fl);
         return;
     }
 
     if (fflush(fl) != 0)
     {
-        perror("fflush");
+        log_errorM("Failed fflush");
         fclose(fl);
         return;
     }

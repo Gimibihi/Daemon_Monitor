@@ -1,4 +1,5 @@
 #include "../src/eth_data.h"
+#include <stdint.h>
 #ifndef UTILS_H
 #define UTILS_H
 
@@ -14,8 +15,8 @@
                                    /// @brief Local storage of all the data about device
 typedef struct Storage
 {
-    long int TotalRam;
-    long int FreeRam;
+    uint32_t TotalRam;
+    uint32_t FreeRam;
     long double Uptime;
     double CPUtil;
     EthData *Interfaces;

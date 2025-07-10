@@ -20,13 +20,6 @@ define Package/Daemon-Monitor/description
 	App package for monotoring and sending device data
 endef
 
-# define Build/Compile
-# 	$(MAKE) -C $(PKG_BUILD_DIR) \
-# 		CC="$(TARGET_CC)" \
-# 		CFLAGS="$(TARGET_CFLAGS)" \
-# 		LDFLAGS="$(TARGET_LDFLAGS)"
-# endef
-
 define Package/Daemon-Monitor/install
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/Daemon-Monitor $(1)/usr/bin

@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "eth_data.h"
+#include "../utils/logm.h"
 
 /// @brief method for travercing the linked list
 /// @param data the list of data
@@ -60,7 +61,7 @@ void get_interfaces(EthData **data)
     struct ifaddrs *tmpaddr;
     if (getifaddrs(&addr) == -1)
     {
-        perror("getifaddrs");
+        log_errorM("Failed to retrieve interface data");
         *data = NULL;
         return;
     }
@@ -79,7 +80,8 @@ void get_interfaces(EthData **data)
             tmp = malloc(sizeof(EthData));
             if (tmp == NULL)
             {
-                perror("malloc");
+                log_errorM("Malloc failed");
+                log_debugM("Malloc failed in interfaces");
                 return;
             }
 
@@ -111,7 +113,7 @@ void get_transfer_data(EthData *data, char *ftype)
         FILE *fl = fopen(file, "r");
         if (fl == NULL)
         {
-            perror("RX/TX Open");
+            log_errorM("Could not open interface statistics");
             return;
         }
         char line[32];
@@ -119,7 +121,7 @@ void get_transfer_data(EthData *data, char *ftype)
         {
             if (line == NULL)
             {
-                perror("Empty RX/TX");
+                log_errorM("Interface byte data empty");
                 fclose(fl);
                 return;
             }

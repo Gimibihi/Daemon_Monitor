@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <signal.h>
 #include <time.h>
+#include <libubus.h>
 
 #include <tuya/mqtt_client_interface.h>
 #include <tuya/tuyalink_core.h>
@@ -30,6 +31,7 @@ int main(int argc, char **argv)
 {
 
     tuya_mqtt_context_t client_instance;
+    struct ubus_context *ctx;
     
     int ret = OPRT_OK;
     signal(SIGTERM, killSignal);
@@ -46,7 +48,7 @@ int main(int argc, char **argv)
         daemon = become_daemon(0);
         if (daemon)
         {
-            log_errorM("error starting");
+            log_errorM("error starting daemon");
             close_loggingM();
             return EXIT_FAILURE;
         }
@@ -58,8 +60,7 @@ int main(int argc, char **argv)
     tuya_mqtt_context_t *client = &client_instance;
     if(tuya_setup(&client, args, &ret) != 0){ 
         run_program = false;
-        log_errorM("Failed to connect to server\n");
-        printf("\nFailed to connect to server\nShutting down");
+        log_errorM("Failed to connect to server\n Shutting down");
     }
     while (run_program)
     {
@@ -67,7 +68,7 @@ int main(int argc, char **argv)
         Storage data;
         /* Loop to receive packets, and handles client keepalive */
         tuya_mqtt_loop(client);
-        collect_data(&data);
+        collect_data(&data, ctx);
         string = format_data_json(data);
         delete_list(&data.Interfaces);
 
