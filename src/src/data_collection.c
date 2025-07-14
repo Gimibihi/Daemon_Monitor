@@ -141,7 +141,7 @@ void collect_data(Storage *data, struct ubus_context *ctx){
     EthData *ethData = NULL;
     ubus_retrieve_system_data(data, ctx);
     (*data).CPUtil = (get_cpu_util() * 10.0) / 10.0;
-    get_interfaces(&ethData, ctx);
+    get_interfaces(&ethData);
     (*data).Interfaces = ethData;
     ubus_free(ctx);
 }
