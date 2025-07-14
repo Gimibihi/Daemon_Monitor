@@ -15,9 +15,9 @@
                                    /// @brief Local storage of all the data about device
 typedef struct Storage
 {
-    uint32_t TotalRam;
-    uint32_t FreeRam;
-    long double Uptime;
+    int TotalRam;
+    int FreeRam;
+    int Uptime;
     double CPUtil;
     EthData *Interfaces;
 } Storage;

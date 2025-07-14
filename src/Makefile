@@ -3,7 +3,7 @@ CFLAGS ?= -Wall -Wextra -O2
 
 INCLUDE_DIRS := -Iutils -Isrc
 
-LIBS := -llink_core -lutils_modules -lplatform_port -lmiddleware_implementation -lm -largp
+LIBS := -llink_core -lutils_modules -lplatform_port -lmiddleware_implementation -largp -lubus -lubox -lblobmsg_json
 
 SRC_DIR := src
 UTILS_DIR := utils
@@ -15,7 +15,7 @@ SRC_OBJS := $(SRC_FILES:.c=.o)
 UTILS_OBJS := $(UTILS_FILES:.c=.o)
 OBJS := $(UTILS_OBJS) $(SRC_OBJS)
 
-OUT := Daemon-Monitor
+OUT := daemon_monitor
 
 .PHONY: all clean
 

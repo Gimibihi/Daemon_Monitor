@@ -56,6 +56,8 @@ int main(int argc, char **argv)
         start_loggingM(LOGNAME);
         log_infoM("starting");
     }
+    else
+        start_loggingM("MONITOR");
 
     tuya_mqtt_context_t *client = &client_instance;
     if(tuya_setup(&client, args, &ret) != 0){ 

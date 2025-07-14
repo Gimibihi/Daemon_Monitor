@@ -2,6 +2,9 @@
     "files.associations": {
         "utils.h": "c",
         "eth_data.h": "c",
-        "sysinfo.h": "c"
+        "sysinfo.h": "c",
+        "string.h": "c",
+        "ifaddrs.h": "c",
+        "libubus.h": "c"
     }
 }
