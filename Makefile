@@ -1,51 +1,28 @@
-CC := gcc
-CFLAGS := -Wall -Wextra -O2
+include $(TOPDIR)/rules.mk
 
-SDK_DIR := ./SDK/tuya-iot-core-sdk
-SDK_BUILD_DIR := ./SDK/tuya-iot-core-sdk/build
+PKG_NAME:=daemon_monitor
+PKG_RELEASE:=1
+PKG_VERSION:=1.0.160
 
-INCLUDE_DIRS := \
-    -I$(SDK_DIR)/utils \
-    -I$(SDK_DIR)/interface \
-    -I$(SDK_DIR)/include \
-    -I$(SDK_DIR)/examples/subdevice_basic_demo \
-    -Iutils \
-	-Isrc
+PKG_BUILD_DIR := $(BUILD_DIR)/$(PKG_NAME)
 
-LIB_DIRS := -L$(SDK_DIR)/build/lib -Llib
-LIBS := -llink_core -lutils_modules -lplatform_port -lmiddleware_implementation \
-        -lm
+include $(INCLUDE_DIR)/package.mk
 
-SRC_DIR := src
-UTILS_DIR := utils
-OBJ_DIR := obj
+PKG_BUILD_DEPENDS=argp-standalone
 
-SRC_FILES := $(wildcard $(SRC_DIR)/*.c)
-UTILS_FILES := $(wildcard $(UTILS_DIR)/*.c)
+define Package/daemon_monitor
+	CATEGORY:=Base system
+	TITLE:=daemon_monitor
+	DEPENDS:=+libtuya +libubus +libubox +libblobmsg-json
+endef
 
-SRC_OBJS := $(SRC_FILES:.c=.o)
-UTILS_OBJS := $(UTILS_FILES:.c=.o)
-OBJS := $(UTILS_OBJS) $(SRC_OBJS)
+define Package/daemon_monitor/description
+	App package for monotoring and sending device data
+endef
 
-OUT := tuya_daemon
+define Package/daemon_monitor/install
+	$(INSTALL_DIR) $(1)/usr/bin
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/daemon_monitor $(1)/usr/bin
+endef
 
-.PHONY: all clean build-sdk
-
-all: $(SDK_BUILD_DIR)/Makefile build-sdk $(OUT)
-
-build-sdk:
-	$(MAKE) -C $(SDK_BUILD_DIR)
-
-$(SDK_BUILD_DIR)/Makefile:
-	mkdir -p $(SDK_BUILD_DIR)
-	cd $(SDK_BUILD_DIR) && cmake ..
-
-$(OUT): $(OBJS)
-	$(CC) $(CFLAGS) $(INCLUDE_DIRS) $(LIB_DIRS) -Wl,-rpath=$(SDK_DIR)/build/lib -Wl,-rpath=lib -o $@ $^ $(LIBS)
-
-%.o: %.c
-	$(CC) $(CFLAGS) $(INCLUDE_DIRS) -c $< -o $@
-
-clean:
-	rm -f $(SRC_DIR)/*.o $(UTILS_DIR)/*.o $(OUT)
-	rm -rf $(SDK_BUILD_DIR)
+$(eval $(call BuildPackage,daemon_monitor))
