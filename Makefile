@@ -1,8 +1,8 @@
 include $(TOPDIR)/rules.mk
 
-PKG_NAME:=daemon_monitor
+PKG_NAME:=tuyad
 PKG_RELEASE:=1
-PKG_VERSION:=1.0.140
+PKG_VERSION:=1.1.05
 
 PKG_BUILD_DIR := $(BUILD_DIR)/$(PKG_NAME)
 
@@ -10,19 +10,24 @@ include $(INCLUDE_DIR)/package.mk
 
 PKG_BUILD_DEPENDS=argp-standalone
 
-define Package/daemon_monitor
+define Package/tuyad
 	CATEGORY:=Base system
-	TITLE:=daemon_monitor
+	TITLE:=tuyad
 	DEPENDS:=+libtuya +libubus +libubox +libblobmsg-json
 endef
 
-define Package/daemon_monitor/description
+define Package/tuyad/description
 	App package for monotoring and sending device data
 endef
 
-define Package/daemon_monitor/install
+define Package/tuyad/install
 	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/daemon_monitor $(1)/usr/bin
+	$(INSTALL_DIR) $(1)/etc/config
+	$(INSTALL_DIR) $(1)/etc/init.d
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/tuyad $(1)/usr/bin
+	$(INSTALL_BIN) ./files/daemon.init $(1)/etc/init.d/tuyad
+	$(INSTALL_CONF) ./files/daemon.config $(1)/etc/config/tuyad
+
 endef
 
-$(eval $(call BuildPackage,daemon_monitor))
+$(eval $(call BuildPackage,tuyad))

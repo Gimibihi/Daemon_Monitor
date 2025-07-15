@@ -62,37 +62,6 @@ void add(EthData **list, EthData *item)
 
 enum
 {
-    IFACE_INFO,
-    __IFACE_MAX
-};
-
-static const struct blobmsg_policy interface_policy[__IFACE_MAX] = {
-    [IFACE_INFO] = {.name = "interface", .type = BLOBMSG_TYPE_ARRAY}};
-
-enum
-{
-    DEVICE_INFO,
-    IPV4_ADDR,
-    __IFACE_ATTR_MAX
-};
-
-static const struct blobmsg_policy interface_attr_policy[__IFACE_ATTR_MAX] = {
-    [DEVICE_INFO] = {.name = "device", .type = BLOBMSG_TYPE_STRING},
-    [IPV4_ADDR] = {.name = "ipv4-address", .type = BLOBMSG_TYPE_ARRAY}};
-
-enum
-{
-    ADDR_ADDRESS,
-    ADDR_MASK,
-    __ADDR_MAX
-};
-
-static const struct blobmsg_policy address_policy[__ADDR_MAX] = {
-    [ADDR_ADDRESS] = {.name = "address", .type = BLOBMSG_TYPE_STRING},
-    [ADDR_MASK] = {.name = "mask", .type = BLOBMSG_TYPE_INT32}};
-
-enum
-{
     IFACE_STATISTICS,
     __STAT_MAX
 };
@@ -111,6 +80,10 @@ static const struct blobmsg_policy bytes_policy[__MAX] = {
     [TX_BYTES] = {.name = "tx_bytes", .type = BLOBMSG_TYPE_INT32},
     [RX_BYTES] = {.name = "rx_bytes", .type = BLOBMSG_TYPE_INT32}};
 
+/// @brief Fifth method
+/// @param req 
+/// @param type 
+/// @param msg 
 static void parse_transfer_data(struct ubus_request *req, int type, struct blob_attr *msg)
 {
     struct blob_attr *tb[__STAT_MAX];
@@ -135,7 +108,10 @@ static void parse_transfer_data(struct ubus_request *req, int type, struct blob_
     if (mb[TX_BYTES])
         data->uploadBytes = blobmsg_get_u32(mb[TX_BYTES]);
 }
-
+/// @brief Fourth method
+/// @param data 
+/// @param ctx 
+/// @param dev 
 static void get_transfer_data(EthData *data, struct ubus_context *ctx, char *dev)
 {
     u_int32_t id;
@@ -156,6 +132,21 @@ static void get_transfer_data(EthData *data, struct ubus_context *ctx, char *dev
     }
 }
 
+enum
+{
+    ADDR_ADDRESS,
+    ADDR_MASK,
+    __ADDR_MAX
+};
+
+static const struct blobmsg_policy address_policy[__ADDR_MAX] = {
+    [ADDR_ADDRESS] = {.name = "address", .type = BLOBMSG_TYPE_STRING},
+    [ADDR_MASK] = {.name = "mask", .type = BLOBMSG_TYPE_INT32}};
+
+
+/// @brief third method
+/// @param db 
+/// @param data 
 static void parse_address_data(struct blob_attr *db, EthData *data)
 {
     struct blob_attr *cur;
@@ -169,6 +160,30 @@ static void parse_address_data(struct blob_attr *db, EthData *data)
     }
 }
 
+enum
+{
+    IFACE_INFO,
+    __IFACE_MAX
+};
+
+static const struct blobmsg_policy interface_policy[__IFACE_MAX] = {
+    [IFACE_INFO] = {.name = "interface", .type = BLOBMSG_TYPE_ARRAY}};
+
+enum
+{
+    DEVICE_INFO,
+    IPV4_ADDR,
+    __IFACE_ATTR_MAX
+};
+
+static const struct blobmsg_policy interface_attr_policy[__IFACE_ATTR_MAX] = {
+    [DEVICE_INFO] = {.name = "device", .type = BLOBMSG_TYPE_STRING},
+    [IPV4_ADDR] = {.name = "ipv4-address", .type = BLOBMSG_TYPE_ARRAY}};
+
+/// @brief Second Method to get called
+/// @param req 
+/// @param type 
+/// @param msg 
 static void parse_system_data(struct ubus_request *req, int type, struct blob_attr *msg)
 {
     struct blob_attr *tb[__IFACE_MAX];
@@ -181,8 +196,8 @@ static void parse_system_data(struct ubus_request *req, int type, struct blob_at
         log_errorM("No UBUS interface data received");
         return;
     }
-    log_debugM(blobmsg_format_json_indent(msg, true, 0));
-    if(blobmsg_parse(interface_policy, __IFACE_MAX, tb, blobmsg_data(msg), blobmsg_len(msg)) < 0){
+    //log_debugM(blobmsg_format_json_indent(msg, true, 0));
+    if(blobmsg_parse(interface_policy, __IFACE_MAX, tb, blobmsg_data(msg), blobmsg_len(msg)) == 0){
         log_errorM("blobmsg_parse failed for interface_policy");
         return;
     }
@@ -224,7 +239,9 @@ static void parse_system_data(struct ubus_request *req, int type, struct blob_at
     }
     *(context_data->data) = head;
 }
-
+/// @brief First method to get called
+/// @param data Data block
+/// @param ctx context pointer for ubus
 void get_interfaces(EthData **data, struct ubus_context *ctx)
 {
 
@@ -254,92 +271,4 @@ void get_interfaces(EthData **data, struct ubus_context *ctx)
         log_errorM("Could not call method \"dump\" in UBUS");
         return;
     }
-    //ubus_free(context_data.ctx);
 }
-
-// /// @brief Method for retrieving ethernet interfaces
-// /// @param data Data structure for saving info about the ethernet interfaces
-// void get_interfaces(EthData **data)
-// {
-
-//     struct ifaddrs *addr;
-//     struct ifaddrs *tmpaddr;
-//     if (getifaddrs(&addr) == -1)
-//     {
-//         log_errorM("Failed to retrieve interface data");
-//         *data = NULL;
-//         return;
-//     }
-//     tmpaddr = addr;
-//     EthData *head = NULL;
-//     while (tmpaddr != NULL)
-//     {
-//         if (tmpaddr->ifa_addr && tmpaddr->ifa_addr->sa_family == AF_INET)
-//         {
-//             if (strcmp(tmpaddr->ifa_name, "lo") == 0)
-//             {
-//                 tmpaddr = tmpaddr->ifa_next;
-//                 continue;
-//             }
-//             EthData *tmp = NULL;
-//             tmp = malloc(sizeof(EthData));
-//             if (tmp == NULL)
-//             {
-//                 log_errorM("Malloc failed");
-//                 log_debugM("Malloc failed in interfaces");
-//                 return;
-//             }
-
-//             strncpy(tmp->name, tmpaddr->ifa_name, sizeof(tmp->name)-1);
-//             struct sockaddr_in *saddr = (struct sockaddr_in *)tmpaddr->ifa_addr;
-//             inet_ntop(AF_INET, &saddr->sin_addr, tmp->ipAddress, sizeof(tmp->ipAddress)-1);
-
-//             struct sockaddr_in *smask = (struct sockaddr_in *)tmpaddr->ifa_netmask;
-//             inet_ntop(AF_INET, &smask->sin_addr, tmp->mask, sizeof(tmp->mask)-1);
-
-//             add(&head, tmp);
-//         }
-//         tmpaddr = tmpaddr->ifa_next;
-//     }
-//     freeifaddrs(addr);
-//     *data = head;
-// }
-
-// /// @brief Method for retreiving amount of sent and recieved bytes for each interface
-// /// @param data data structure for saving info about sent and recieved bytes
-// /// @param ftype indicate if we want the sent or recieved to be returned
-// void get_transfer_data(EthData *data, char *ftype)
-// {
-
-//     if (data != NULL)
-//     {
-//         char file[256];
-//         snprintf(file, sizeof(file), "/sys/class/net/%s/statistics/%s", data->name, ftype);
-//         FILE *fl = fopen(file, "r");
-//         if (fl == NULL)
-//         {
-//             log_errorM("Could not open interface statistics");
-//             return;
-//         }
-//         char line[32];
-//         if (fgets(line, 20, fl) != NULL)
-//         {
-//             if (line == NULL)
-//             {
-//                 log_errorM("Interface byte data empty");
-//                 fclose(fl);
-//                 return;
-//             }
-//             if (strcmp(ftype, "rx_bytes") == 0)
-//             {
-//                 data->downloadBytes = atol(line);
-//             }
-//             else if (strcmp(ftype, "tx_bytes") == 0)
-//             {
-//                 data->uploadBytes = atol(line);
-//             }
-//         }
-//         fclose(fl);
-//     }
-//     return;
-// }

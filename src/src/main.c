@@ -42,7 +42,7 @@ int main(int argc, char **argv)
     parse_arguments(argc, argv, &args);
 
     int daemon = 0;
-    const char *LOGNAME = "DAEMON_MONITOR";
+    const char *LOGNAME = "TUYAD";
     if (args.daemonMode)
     {
         daemon = become_daemon(0);
@@ -54,7 +54,6 @@ int main(int argc, char **argv)
         }
 
         start_loggingM(LOGNAME);
-        log_infoM("starting");
     }
     else
         start_loggingM("MONITOR");

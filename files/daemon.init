@@ -1,0 +1,27 @@
+#!/bin/sh /etc/rc.common
+
+USE_PROCD=1
+
+start_service() {
+    config_load tuyad
+    config_get enable instance enable
+    config_get device_id instance device_id
+    config_get project_id instance project_id
+    config_get secret instance secret
+
+    [ "$enable" = "1" ] || return 0
+
+    procd_open_instance
+    procd_set_param command /usr/bin/tuyad -d "$device_id" -p "$project_id" -s "$secret"
+    procd_set_param respawn 5000 5 5
+    procd_close_instance
+}
+
+service_triggers(){
+    procd_add_reload_trigger tuyad
+}
+
+reload_service(){
+    stop
+    start
+}
