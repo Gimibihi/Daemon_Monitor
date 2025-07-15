@@ -78,7 +78,7 @@ int main(int argc, char **argv)
         free(string);
          struct timespec ts;
         ts.tv_sec = 0;
-        ts.tv_nsec = 100 * 1000000L;  // 100 ms = 100,000,000 ns
+        ts.tv_nsec = 1000 * 1000000L;  // 100 ms = 100,000,000 ns
         nanosleep(&ts, NULL);
     }
 

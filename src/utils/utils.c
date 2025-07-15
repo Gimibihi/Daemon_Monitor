@@ -5,7 +5,6 @@
 #include <unistd.h>
 #include <fcntl.h>
 #include <sys/stat.h>
-
 #include <cjson/cJSON.h>
 
 #include "logm.h"
