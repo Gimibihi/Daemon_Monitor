@@ -15,7 +15,7 @@ SRC_OBJS := $(SRC_FILES:.c=.o)
 UTILS_OBJS := $(UTILS_FILES:.c=.o)
 OBJS := $(UTILS_OBJS) $(SRC_OBJS)
 
-OUT := daemon_monitor
+OUT := tuyad
 
 .PHONY: all clean
 
