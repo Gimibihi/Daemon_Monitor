@@ -9,8 +9,8 @@ typedef struct EthData
     char name[30];
     char ipAddress[30];
     char mask[30];
-    uint32_t downloadBytes;
-    uint32_t uploadBytes;
+    uint64_t downloadBytes;
+    uint64_t uploadBytes;
     struct EthData *next;
 } EthData;
 
@@ -29,5 +29,5 @@ void add(EthData **list, EthData *item);
 
 void get_interfaces(EthData **data, struct ubus_context *ctx);
 
-static void get_transfer_data(EthData *data, struct ubus_context *ctx, char *dev);
+static void get_transfer_data(EthData *data, struct ubus_context *ctx);
 #endif

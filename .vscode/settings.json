@@ -5,6 +5,7 @@
         "sysinfo.h": "c",
         "string.h": "c",
         "ifaddrs.h": "c",
-        "libubus.h": "c"
+        "libubus.h": "c",
+        "random": "c"
     }
 }
