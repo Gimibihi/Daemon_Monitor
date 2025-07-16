@@ -124,11 +124,11 @@ static void get_transfer_data(EthData *data, struct ubus_context *ctx, char *dev
         log_errorM("Could not find \"network.device\" in UBUS");
         return;
     }
-
     blobmsg_add_string(&b, "name", device);
+    
     if (ubus_invoke(ctx, id, "status", b.head, parse_transfer_data, data, 3000) != UBUS_STATUS_OK)
     {
-        log_errorM("Could not call method \"status\" in UBUS");
+        log_errorM("Could not call method \"status\" in UBUS on network device");
         return;
     }
     blob_buf_free(&b);
@@ -167,6 +167,7 @@ static void parse_address_data(struct blob_attr *db, EthData *data)
     {
         struct blob_attr *adb[__ADDR_MAX];
         blobmsg_parse(address_policy, __ADDR_MAX, adb, blobmsg_data(cur), blobmsg_data_len(cur));
+
         snprintf(data->mask, sizeof(data->mask), "%d", blobmsg_get_u32(adb[ADDR_MASK]));
         strncpy(data->ipAddress, blobmsg_get_string(adb[ADDR_ADDRESS]), sizeof(data->ipAddress));
     }
@@ -206,9 +207,11 @@ static void parse_system_data(struct ubus_request *req, int type, struct blob_at
         return;
     }
     EthData *tmp = *data;
-    char *dev = blobmsg_get_string(tb[DEVICE_INFO]);
+    char *dev = malloc(strlen(blobmsg_get_string(tb[DEVICE_INFO])));
+    strcpy(dev,blobmsg_get_string(tb[DEVICE_INFO]));
     parse_address_data(tb[IPV4_ADDR],tmp);
     get_transfer_data(tmp, ctx, dev);
+    free(dev);
 }
 
 /// @brief First method to get called
@@ -229,7 +232,7 @@ void get_interfaces(EthData **data, struct ubus_context *ctx)
         return;
     }
 
-    while(tmp->next){
+    while(tmp){
         context_data.data = &tmp;
         char interface[128] = "network.interface.";
         strcat(interface,tmp->name);
@@ -244,7 +247,7 @@ void get_interfaces(EthData **data, struct ubus_context *ctx)
         if (ubus_invoke(context_data.ctx, id, "status", NULL, parse_system_data, &context_data, 3000) != UBUS_STATUS_OK)
         {
             ubus_free(context_data.ctx);
-            log_errorM("Could not call method \"dump\" in UBUS");
+            log_errorM("Could not call method \"status\" in UBUS for network interface");
             return;
         }
         next(&tmp);
