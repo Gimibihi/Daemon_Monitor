@@ -7,6 +7,7 @@
 #include <string.h>
 #include <libubus.h>
 #include <libubox/blobmsg_json.h>
+#include <uci.h>
 
 #include "../utils/logm.h"
 #include "eth_data.h"
@@ -136,11 +137,42 @@ static void ubus_retrieve_system_data(Storage * data, struct ubus_context *ctx){
     //ubus_free(ctx);
 }
 
+static void collect_interface_names(const char *config_name, EthData **ethList){
+    struct uci_context *context = uci_alloc_context();
+    struct uci_package *package;
+    char *names[10];
+
+    if(uci_load(context, config_name, &package) != UCI_OK){
+        log_errorM("Failed to load uci file");
+        uci_free_context(context);
+        return NULL;
+    }
+    int j = 0;
+    struct uci_element *i;
+    uci_foreach_element(&package->sections, i){
+        struct uci_section *section = uci_to_section(i);
+        char *section_type = section->type;
+        if(strcmp(section_type,"interface") == 0){
+            EthData *tmp = malloc(sizeof(EthData));
+            if(strcmp(section->e.name, "loopback") != 0){
+                strcpy(tmp->name, section->e.name);
+                j++;
+                add(ethList, tmp);
+            }
+        }
+    }
+    uci_free_context(context);
+    return names;
+} 
+
 void collect_data(Storage *data, struct ubus_context *ctx){
   
     EthData *ethData = NULL;
     ubus_retrieve_system_data(data, ctx);
     (*data).CPUtil = (get_cpu_util() * 10.0) / 10.0;
+    log_debugM("Before collecting");
+    collect_interface_names("network",&ethData);
+    log_debugM("After collecting");
     get_interfaces(&ethData, ctx);
     (*data).Interfaces = ethData;
     ubus_free(ctx);

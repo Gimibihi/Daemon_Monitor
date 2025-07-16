@@ -28,6 +28,4 @@ void next(EthData **data);
 void add(EthData **list, EthData *item);
 
 void get_interfaces(EthData **data, struct ubus_context *ctx);
-
-static void get_transfer_data(EthData *data, struct ubus_context *ctx);
 #endif

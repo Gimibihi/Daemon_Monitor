@@ -13,7 +13,7 @@ PKG_BUILD_DEPENDS=argp-standalone
 define Package/tuyad
 	CATEGORY:=Base system
 	TITLE:=tuyad
-	DEPENDS:=+libtuya +libubus +libubox +libblobmsg-json
+	DEPENDS:=+libtuya +libubus +libubox +libblobmsg-json +libuci
 endef
 
 define Package/tuyad/description

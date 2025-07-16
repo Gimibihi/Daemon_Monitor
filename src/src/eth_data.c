@@ -86,7 +86,6 @@ static const struct blobmsg_policy bytes_policy[__MAX] = {
 /// @param msg 
 static void parse_transfer_data(struct ubus_request *req, int type, struct blob_attr *msg)
 {
-    log_debugM("Inside trnasfer data");
     struct blob_attr *tb[__STAT_MAX];
     struct blob_attr *mb[__MAX];
     EthData *data = (EthData *)req->priv;
@@ -114,7 +113,7 @@ static void parse_transfer_data(struct ubus_request *req, int type, struct blob_
 /// @param data 
 /// @param ctx 
 /// @param dev 
-static void get_transfer_data(EthData *data, struct ubus_context *ctx)
+static void get_transfer_data(EthData *data, struct ubus_context *ctx, char *device)
 {
     u_int32_t id;
     struct blob_buf b = {};
@@ -126,7 +125,7 @@ static void get_transfer_data(EthData *data, struct ubus_context *ctx)
         return;
     }
 
-    blobmsg_add_string(&b, "name", data->name);
+    blobmsg_add_string(&b, "name", device);
     if (ubus_invoke(ctx, id, "status", b.head, parse_transfer_data, data, 3000) != UBUS_STATUS_OK)
     {
         log_errorM("Could not call method \"status\" in UBUS");
@@ -191,8 +190,8 @@ static void parse_system_data(struct ubus_request *req, int type, struct blob_at
 {
     struct blob_attr *tb[__IFACE_ATTR_MAX];
     struct cont_data *context_data = (struct cont_data *)req->priv;
-    EthData *head = NULL;
     struct ubus_context *ctx = context_data->ctx;
+    EthData **data = context_data->data;
 
     if (!msg)
     {
@@ -206,14 +205,10 @@ static void parse_system_data(struct ubus_request *req, int type, struct blob_at
         log_errorM("No IP Data");
         return;
     }
-
+    EthData *tmp = *data;
     char *dev = blobmsg_get_string(tb[DEVICE_INFO]);
-    EthData *tmp = calloc(1, sizeof(EthData));
-    strncpy(tmp->name,dev,sizeof(tmp->name));
     parse_address_data(tb[IPV4_ADDR],tmp);
-    get_transfer_data(tmp, ctx);
-    add(&head,tmp);
-    *(context_data->data) = head;
+    get_transfer_data(tmp, ctx, dev);
 }
 
 /// @brief First method to get called
@@ -223,10 +218,9 @@ void get_interfaces(EthData **data, struct ubus_context *ctx)
 {
 
     u_int32_t id;
-
+    EthData *tmp = *data;
     struct cont_data context_data;
     context_data.ctx = ctx;
-    context_data.data = data;
 
     context_data.ctx = ubus_connect(NULL);
     if (!context_data.ctx)
@@ -234,20 +228,25 @@ void get_interfaces(EthData **data, struct ubus_context *ctx)
         log_errorM("Could not connect to UBUS");
         return;
     }
-    char interface[128] = "network.interface";
-    strcat(interface,".lan");
 
-    if (ubus_lookup_id(context_data.ctx, interface, &id) != UBUS_STATUS_OK)
-    {
-        ubus_free(context_data.ctx);
-        log_errorM("Could not find \"network.interface\" in UBUS");
-        return;
-    }
+    while(tmp->next){
+        context_data.data = &tmp;
+        char interface[128] = "network.interface.";
+        strcat(interface,tmp->name);
 
-    if (ubus_invoke(context_data.ctx, id, "status", NULL, parse_system_data, &context_data, 3000) != UBUS_STATUS_OK)
-    {
-        ubus_free(context_data.ctx);
-        log_errorM("Could not call method \"dump\" in UBUS");
-        return;
+        if (ubus_lookup_id(context_data.ctx, interface, &id) != UBUS_STATUS_OK)
+        {
+            ubus_free(context_data.ctx);
+            log_errorM("Could not find \"network.interface\" in UBUS");
+            return;
+        }
+
+        if (ubus_invoke(context_data.ctx, id, "status", NULL, parse_system_data, &context_data, 3000) != UBUS_STATUS_OK)
+        {
+            ubus_free(context_data.ctx);
+            log_errorM("Could not call method \"dump\" in UBUS");
+            return;
+        }
+        next(&tmp);
     }
 }
