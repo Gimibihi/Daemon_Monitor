@@ -4,17 +4,10 @@
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <string.h>
-#include <libubus.h>
-#include <libubox/blobmsg_json.h>
 
 #include "eth_data.h"
 #include "../utils/logm.h"
 
-struct cont_data
-{
-    struct ubus_context *ctx;
-    EthData **data;
-};
 
 /// @brief method for travercing the linked list
 /// @param data the list of data
@@ -60,7 +53,9 @@ void add(EthData **list, EthData *item)
     }
 }
 
-enum
+/// @brief Method for retrieving ethernet interfaces
+/// @param data Data structure for saving info about the ethernet interfaces
+void get_interfaces(EthData **data)
 {
     IFACE_STATISTICS,
     __STAT_MAX
@@ -228,8 +223,33 @@ void get_interfaces(EthData **data, struct ubus_context *ctx)
     context_data.ctx = ubus_connect(NULL);
     if (!context_data.ctx)
     {
-        log_errorM("Could not connect to UBUS");
-        return;
+        char file[256];
+        snprintf(file, sizeof(file), "/sys/class/net/%s/statistics/%s", data->name, ftype);
+        FILE *fl = fopen(file, "r");
+        if (fl == NULL)
+        {
+            log_errorM("Could not open interface statistics");
+            return;
+        }
+        char line[32];
+        if (fgets(line, 20, fl) != NULL)
+        {
+            if (line == NULL)
+            {
+                log_errorM("Interface byte data empty");
+                fclose(fl);
+                return;
+            }
+            if (strcmp(ftype, "rx_bytes") == 0)
+            {
+                data->downloadBytes = atol(line);
+            }
+            else if (strcmp(ftype, "tx_bytes") == 0)
+            {
+                data->uploadBytes = atol(line);
+            }
+        }
+        fclose(fl);
     }
 
     while(tmp){

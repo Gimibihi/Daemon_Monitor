@@ -8,7 +8,7 @@ static struct argp_option options[] = {
     {"deviceId", 'd', "DEVICE_ID", 0, "Tuya Device ID",0},
     {"deviceSecret", 's', "DEVICE_SECRET", 0, "Tuya Device Secret",0},
     {"productId", 'p', "PRODUCT_ID", 0, "Tuya Product Secret",0},
-    {"daemon", 'D', "DAEMON", OPTION_ARG_OPTIONAL, "Runs as a daemon",0},
+    {"daemon", 'D', 0, 0, "Runs as a daemon",0},
     {0}};
 
 /// @brief method for parsing the recieved arguments
