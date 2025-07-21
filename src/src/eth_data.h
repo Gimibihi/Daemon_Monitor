@@ -1,6 +1,7 @@
 #ifndef ETHDATA_H
 #define ETHDATA_H
 
+#include <libubus.h>
 
 /// @brief Data structure for saving info about ethernet interfaces
 typedef struct EthData
