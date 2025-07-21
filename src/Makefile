@@ -3,7 +3,7 @@ CFLAGS ?= -Wall -Wextra -O2
 
 INCLUDE_DIRS := -Iutils -Isrc
 
-LIBS := -llink_core -lutils_modules -lplatform_port -lmiddleware_implementation -largp -lubus -lubox -lblobmsg_json
+LIBS := -llink_core -lutils_modules -lplatform_port -lmiddleware_implementation -largp -lubus -lubox -lblobmsg_json -luci
 
 SRC_DIR := src
 UTILS_DIR := utils
