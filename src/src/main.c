@@ -8,7 +8,6 @@
 #include <tuya/tuyalink_core.h>
 #include <tuya/tuya_error_code.h>
 
-#include "eth_data.h"
 #include "args.h"
 #include "../utils/logm.h"
 #include "tuya.h"
@@ -31,7 +30,6 @@ int main(int argc, char **argv)
 {
 
     tuya_mqtt_context_t client_instance;
-    struct ubus_context *ctx;
     
     int ret = OPRT_OK;
     signal(SIGTERM, killSignal);
@@ -65,17 +63,9 @@ int main(int argc, char **argv)
     }
     while (run_program)
     {
-        char *string = NULL;
-        Storage data;
         /* Loop to receive packets, and handles client keepalive */
         tuya_mqtt_loop(client);
-        collect_data(&data, ctx);
-        string = format_data_json(data);
-        delete_list(&data.Interfaces);
-
-        tuyalink_thing_property_report(client, args.deviceId, string);
-        free(string);
-         struct timespec ts;
+        struct timespec ts;
         ts.tv_sec = 0;
         ts.tv_nsec = 1000 * 1000000L;  // 100 ms = 100,000,000 ns
         nanosleep(&ts, NULL);

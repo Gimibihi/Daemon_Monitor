@@ -2,10 +2,13 @@
 #include <tuya/system_interface.h>
 #include <tuya/mqtt_client_interface.h>
 #include <tuya/tuyalink_core.h>
+#include <cjson/cJSON.h>
 
 #include "args.h"
 #include "tuya_cacrt.h"
+#include "data_collection.h"
 #include "../utils/utils.h"
+#include "../utils/logm.h"
 
 /// @brief method for reacting to recieved message
 /// @param context the mqtt broker 
@@ -13,12 +16,31 @@
 /// @param msg the revieved message
 void on_messages(tuya_mqtt_context_t *context, void *user_data, const tuyalink_message_t *msg)
 {
+    struct ubus_context *ctx;
+    tuya_data *dt = malloc(sizeof(tuya_data));
+    dt->client = context;
+    dt->deviceID = msg->device_id;
+    Json_data *data = malloc(sizeof(Json_data));
     switch (msg->type)
     {
     case THING_TYPE_ACTION_EXECUTE:
-        write_to_file(msg->data_string);
+        parse_message_json(msg->data_string, data);
+        dt->js_data = data;
+        if(strcmp(data->ac_code,"on_off_led")==0){
+            toggle_led(ctx,dt);
+        }
+        else if(strcmp(data->ac_code,"get_devices")==0){
+            get_devices(ctx,dt);
+        }
+        else if(strcmp(data->ac_code, "get_sensor_data")==0){
+            get_sensor_data(ctx,dt);
+        }
+        free(data);
+        free(dt);
         break;
     default:
+        free(dt);       
+        free(data);
         break;
     }
 }

@@ -6,3 +6,4 @@ tuya_daemon
 build
 tests
 .devcontainer
+c_cpp_properties.json

@@ -1,5 +1,7 @@
-#include "../src/eth_data.h"
+
 #include <stdint.h>
+#include <tuya/mqtt_client_interface.h>
+#include <tuya/tuyalink_core.h>
 #ifndef UTILS_H
 #define UTILS_H
 
@@ -12,25 +14,43 @@
                                    sysconf(_SC_OPEN_MAX) is indeterminate */
 
 
-                                   /// @brief Local storage of all the data about device
-typedef struct Storage
-{
-    int TotalRam;
-    int FreeRam;
-    int Uptime;
-    double CPUtil;
-    EthData *Interfaces;
-} Storage;
 
-char *format_data_json(Storage data);
+
+typedef struct Json_data{
+    int pin;
+    char port[128];
+    char ac_code[256];
+    char sensor[256];
+    char model[256];
+    bool state;
+} Json_data;
+
+typedef struct device_data{
+    char port[128];
+    char pid[128];
+    char vid[128];
+    struct device_data *next;
+} device_data;
+
+typedef struct tuya_data{
+    tuya_mqtt_context_t *client;
+    char *deviceID;
+    struct Json_data *js_data;
+} tuya_data;
+
+void free_device_list(device_data **data);
+
+void parse_message_json(char *msg, Json_data *data);
+
+char *format_message_json(char *topic, char *msg);
+
+char *format_device_json(char *topic, device_data *data);
+
+char *format_sensor_json(char *topic, char *temp, char *humid);
 
 /// @brief Method for creating a daemon process using double fork
 /// @param flags Flags for the daemon
 /// @return 0 if success -1 if failed
 int become_daemon(int flags);
-
-/// @brief Method for logging recieved messages to file
-/// @param msg data of the recieved message
-void write_to_file(char *msg);
 
 #endif

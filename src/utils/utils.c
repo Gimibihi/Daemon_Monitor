@@ -9,8 +9,16 @@
 #include <cjson/cJSON.h>
 
 #include "logm.h"
-#include "../src/eth_data.h"
 #include "utils.h"
+
+void free_device_list(device_data **data){
+    device_data *toDelete = *data;
+    while(toDelete != NULL){
+        *data = (*data)->next;
+        free(toDelete);
+        toDelete = *data;
+    }
+}
 
 /// @brief Method for creating a daemon process using double fork
 /// @param flags Flags for the daemon
@@ -72,66 +80,84 @@ int become_daemon(int flags)
 
     return 0;
 }
-
-/// @brief method for creating json string to send to cloud
-/// @param data struct which is to be turned to a json
-/// @return formated json
-char *format_data_json(Storage data)
-{
-    char *string = NULL;
+char *format_message_json(char *topic, char *msg){
     cJSON *root = cJSON_CreateObject();
-    cJSON *interfaces = cJSON_CreateArray();
-    cJSON_AddNumberToObject(root, "total_ram", data.TotalRam);
-    cJSON_AddNumberToObject(root, "free_ram", data.FreeRam);
-    cJSON_AddNumberToObject(root, "uptime", data.Uptime);
-    cJSON_AddNumberToObject(root, "cpu_util", data.CPUtil);
-
-    EthData *inter = data.Interfaces;
-
-    while (inter != NULL)
-    {
-        cJSON *item = cJSON_CreateObject();
-        cJSON_AddStringToObject(item, "name", inter->name);
-        cJSON_AddStringToObject(item, "address", inter->ipAddress);
-        cJSON_AddStringToObject(item, "mask", inter->mask);
-        cJSON_AddNumberToObject(item, "download_bytes", inter->downloadBytes);
-        cJSON_AddNumberToObject(item, "upload_bytes", inter->uploadBytes);
-        cJSON_AddItemToArray(interfaces, item);
-        next(&inter);
-    }
-    cJSON_AddItemToObject(root, "interfaces", interfaces);
-    free(inter);
-    string = cJSON_Print(root);
+    cJSON_AddStringToObject(root, topic, msg);
+    char *string = cJSON_Print(root);
     cJSON_Delete(root);
     return string;
 }
 
-/// @brief Method for logging recieved messages to file
-/// @param msg data of the recieved message
-void write_to_file(char *msg)
-{
-    FILE *fl = NULL;
+char *format_sensor_json(char *topic, char *temp, char *humid){
+    cJSON *root = cJSON_CreateObject();
+    cJSON *sensorData = cJSON_CreateObject();
 
-    fl = fopen("/tmp/tuya_action.log", "a");
-    if (!fl)
+    cJSON_AddStringToObject(sensorData, "temperature", temp);
+    cJSON_AddStringToObject(sensorData, "humidity", humid);
+
+    cJSON_AddItemToObject(root, topic, sensorData);
+
+    char *string = cJSON_Print(root);
+
+    log_debugM(string);
+    log_debugM("cJSON formatted success");
+
+    cJSON_Delete(root);
+    return string;
+}
+
+char *format_device_json(char *topic, device_data *data){
+
+    char *string = NULL;
+    cJSON *root = cJSON_CreateObject();
+    cJSON *devices = cJSON_CreateArray();
+
+    device_data *tmp = data;
+
+    while (tmp != NULL)
     {
-        log_errorM("Failed to open tuya log file");
+        cJSON *item = cJSON_CreateObject();
+        cJSON_AddStringToObject(item, "port", tmp->port);
+        cJSON_AddStringToObject(item, "pid", tmp->pid);
+        cJSON_AddStringToObject(item, "vid", tmp->vid);
+        cJSON_AddItemToArray(devices, item);
+        tmp = tmp->next;
+    }
+    cJSON_AddItemToObject(root, topic, devices);
+    free(tmp);
+    string = cJSON_Print(root);
+    free_device_list(&data);
+    cJSON_Delete(root);
+    return string;
+}
+
+void parse_message_json(char *msg, Json_data *data){
+    cJSON *root = cJSON_Parse(msg);
+    if(!root){
+        log_errorM("No message recieved");
         return;
     }
-    strcat(msg, "\n");
-    if (fputs(msg, fl) == EOF)
-    {
-        log_errorM("Failed to write to tuya log file");
-        fclose(fl);
-        return;
+    cJSON *input_params = cJSON_GetObjectItem(root,"inputParams");
+    if(input_params){
+        cJSON *pin = cJSON_GetObjectItem(input_params,"pin");
+        if(pin && cJSON_IsNumber(pin))
+            data->pin = pin->valueint;
+        cJSON *port = cJSON_GetObjectItem(input_params,"port");
+        if(port && cJSON_IsString(port))
+            strncpy(data->port, port->valuestring, sizeof(data->port)-1);
+        cJSON *state = cJSON_GetObjectItem(input_params,"led_on_off");
+        if(state && cJSON_IsBool(state))
+            data->state = state->valueint;
+        else
+            data->state = NULL;
+        cJSON *sensor = cJSON_GetObjectItem(input_params,"sensor");
+        if(sensor && cJSON_IsString(sensor))
+            strncpy(data->sensor, sensor->valuestring, sizeof(data->sensor)-1); 
+        cJSON *model = cJSON_GetObjectItem(input_params, "model");
+        if(sensor && cJSON_IsString)
+            strncpy(data->model, model->valuestring, sizeof(data->model)-1);
     }
-
-    if (fflush(fl) != 0)
-    {
-        log_errorM("Failed fflush");
-        fclose(fl);
-        return;
-    }
-
-    fclose(fl);
+    cJSON *ac_code = cJSON_GetObjectItem(root,"actionCode");
+    if(cJSON_IsString(ac_code))
+        strncpy(data->ac_code, ac_code->valuestring, sizeof(data->ac_code)-1);
 }

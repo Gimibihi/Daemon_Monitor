@@ -6,6 +6,10 @@
         "string.h": "c",
         "ifaddrs.h": "c",
         "libubus.h": "c",
-        "random": "c"
+        "random": "c",
+        "tuyalink_core.h": "c",
+        "tuya_error_code.h": "c",
+        "mqtt_client_interface.h": "c",
+        "system_interface.h": "c"
     }
 }

@@ -1,9 +1,12 @@
 #ifndef DATACOLLECTION_H
 #define DATACOLLECTION_H
 
-#include "eth_data.h"
 #include "../utils/utils.h"
 
-void collect_data(Storage *data, struct ubus_context *ctx);
+int toggle_led(struct ubus_context *ctx, tuya_data *dt);
+
+int get_devices(struct ubus_context *ctx, tuya_data *dt);
+
+int get_sensor_data(struct ubus_context *ctx, tuya_data *dt);
 
 #endif
